@@ -3,7 +3,7 @@ package com.college.academic;
 import com.college.academic.database.DatabaseManager;
 import com.college.academic.repository.AcademicRepository;
 import com.college.academic.ui.MainFrame;
-import com.college.academic.repository.AcademicRepository;
+import com.college.academic.web.LocalWebServer;
 import com.college.academic.model.AcademicResult;
 import com.college.academic.service.ResultCalculator;
 import java.nio.file.Files;
@@ -19,15 +19,15 @@ public final class Main {
             catch(Exception e) { e.printStackTrace(); System.exit(1); }
             return;
         }
-        SwingUtilities.invokeLater(() -> {
-            try {
-                DatabaseManager db = new DatabaseManager();
-                db.initialize();
-                new MainFrame(new AcademicRepository(db)).setVisible(true);
-            } catch (Exception e) {
-                javax.swing.JOptionPane.showMessageDialog(null, "Could not start SAPMS: " + e.getMessage(), "Startup error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        if(args.length>0&&args[0].equals("--desktop")){
+            SwingUtilities.invokeLater(() -> {
+                try { DatabaseManager db=new DatabaseManager();db.initialize();new MainFrame(new AcademicRepository(db)).setVisible(true); }
+                catch(Exception e){javax.swing.JOptionPane.showMessageDialog(null,"Could not start SAPMS: "+e.getMessage(),"Startup error",javax.swing.JOptionPane.ERROR_MESSAGE);}
+            });
+            return;
+        }
+        try { new LocalWebServer().start(); }
+        catch(Exception e){System.err.println("Could not start SAPMS localhost server: "+e.getMessage());System.exit(1);}
     }
     private static void smokeCheck() throws Exception {
         Path temp=Files.createTempDirectory("sapms-check-");
@@ -42,3 +42,4 @@ public final class Main {
         }
     }
 }
+
