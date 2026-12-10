@@ -18,6 +18,7 @@ public final class LocalWebServer {
         server.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(4,r->{Thread t=new Thread(r,"sapms-local-http");t.setDaemon(true);return t;}));server.start();
         URI home=URI.create("http://127.0.0.1:"+PORT+"/");System.out.println("SAPMS is running locally at "+home+". Keep this window open while using it.");
         if(Desktop.isDesktopSupported())Desktop.getDesktop().browse(home);
+        new java.util.concurrent.CountDownLatch(1).await();
     }
     private void serve(HttpExchange exchange) throws IOException {
         String requested=exchange.getRequestURI().getPath();if(requested.contains("..")||requested.contains("\\")){send(exchange,400,"text/plain; charset=utf-8","Bad request");return;}
