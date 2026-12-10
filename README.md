@@ -1,61 +1,48 @@
 # SAPMS - Student Academic Performance Management System
 
-A college demonstration desktop app built with Java 17, Swing, SQLite, JDBC, and Maven. It stores fictional or class-entered student data locally on the computer.
+An offline-first academic records app. The browser interface runs on your own computer at `http://127.0.0.1:8765`; student data is stored in that browser's local IndexedDB and never sent to a college server or cloud service. Each laptop/browser has its own data. Use **Backup** and **Restore** to move records between devices.
 
-## Start the ready-to-run app
+## Start on Windows
 
-After building the project once, double-click **run.bat** on Windows. It starts the self-contained target/SAPMS.jar. You do not need to open the source code or use an IDE to run that built app.
+1. Install Java 17 or later.
+2. Double-click `run.bat` (keep the black server window open while using SAPMS).
+3. SAPMS opens at `http://127.0.0.1:8765`. In Chrome or Edge, use the install icon/address-bar menu or the app's **Install app** button to install it like a desktop app.
+4. The first visit needs the local server. After it loads once, the service worker caches the app interface for offline use. Start `run.bat` whenever you need to open SAPMS again.
 
-For the demo, select **Load demo data** on the top right. The sample uses fictional CSE students. The action is safe to repeat and does not overwrite marks already entered.
+The `run.bat` app is packaged in `target/SAPMS.jar` and serves only on this laptop's loopback address. It does not listen on the Wi-Fi network. It needs no account or internet at runtime. The browser interface is the default; use `java -jar target/SAPMS.jar --desktop` to open the older Swing interface.
 
-## Build and test from source
+## Build and verify from source
 
-Requirements for a source build: JDK 17 or newer and Maven 3.8 or newer. Open a terminal in this folder and run:
+Requirements: JDK 17+ and Maven 3.8+. Run:
 
-    mvn test
+    mvn clean verify
     mvn package
-
-Maven downloads the pinned JDBC, test, and build dependencies on the first run. The package command creates the runnable target/SAPMS.jar; run it with java -jar target/SAPMS.jar. run-dev.bat launches the app from source through Maven.
-
-Run the packaged build's database and demo-data check with:
-
     java -jar target/SAPMS.jar --smoke-check
 
-## App workflow
+Maven fetches pinned dependencies on the first build. `run-dev.bat` starts the app through Maven.
 
-1. **Overview:** student and subject totals, complete-result class average, at-risk count, a subject pass-rate chart, and the students to review. The chart follows each subject's configured pass rules.
-2. **Students:** add, edit, delete, search, and filter by USN/name, department, and semester. USNs are unique.
-3. **Subjects:** add, edit, delete, and filter subjects. Configure internal/external maxima and separate pass minimums.
-4. **Marks:** enter or update marks, validate configured ranges, and delete a selected marks record. The database also checks mark ranges and student/subject department-semester matching.
-5. **Results & Reports:** view individual totals, average, percentage, PASS/FAIL/INCOMPLETE status, and subject performance. Export class results, individual marksheets, subject results, department performance, failed students, or semester summaries as CSV.
+## Features
 
-The results screen includes only students with at least one recorded mark. Missing subject entries are identified as INCOMPLETE; they are never treated as zero. The displayed average and percentage for an incomplete student are based on recorded subjects only and should not be presented as a final grade. PASS/FAIL is based on each subject's configured internal and external pass minimums.
+- Overview cards, pass-rate chart, configurable support threshold, and at-risk list.
+- Student and subject records, search and filters, marks entry and editing, validation, and deletion of linked marks.
+- Class results, individual marksheets, subject results, department performance, failed-student reports, and CSV export.
+- Sample records for a quick presentation; the sample data is fictional and safe to delete.
+- JSON **Backup** and **Restore** so you can copy your records between laptops. Restore replaces records in the current browser and asks for confirmation.
+- Departments: CSE, AIML, ECE, MECH. Semesters: 1-8.
 
-The overview's academic-support threshold starts at 60 percent. Choose **Support settings** to change it. Only complete results below that threshold are listed as needing review. This is a demonstration aid, not a college-wide rule.
+Results distinguish incomplete records from pass/fail. A result is complete only when every subject configured for that student's department and semester has a mark. Mark limits and pass minimums come from each subject's settings.
 
-## Data and rules
+## Offline and data notes
 
-The database is saved in the current Windows user's AppData\SAPMS folder; other laptop accounts keep separate data. Back up this file to preserve records. Student and subject deletes also delete linked marks.
+There is no live multi-laptop synchronization because this project has no shared server. Data stays in the browser profile on the current laptop. To share updated data, export a backup on one laptop and restore it on another. Keep the backup file secure. Clearing browser site data removes the local records, so export backups regularly.
 
-Default demo assessment settings are 30 internal + 70 external, with minimums of 12 and 28. These are fictional examples. Confirm your college's real marks and pass rules with your instructor before entering actual grades. The app is a local single-user teaching demo; it has no teacher login and is not designed for sensitive production records.
+This is a student project, not a production student-information system. Use fictional records for presentation unless your instructor approves storing real student information.
 
-## Java concepts shown in the code
+## Concepts demonstrated
 
-- **2D arrays / matrix addition:** ResultCalculator.addMatrices adds corresponding internal and external marks using nested loops. Matrix rows are students; columns are subjects.
-- **Enum:** Department restricts department values to CSE, AIML, ECE, and MECH.
-- **Wrapper classes:** Integer.valueOf() parses values entered in Swing fields and reports invalid numeric input.
-- **Custom exceptions:** InvalidMarksException and DuplicateStudentException provide specific validation errors.
-- **Packages and imports:** models, services, repositories, database, exceptions, and UI have separate packages.
-- **JDBC:** the repository uses prepared statements and SQLite foreign-key rules.
+- Matrix addition in `ResultCalculator` for internal and external marks.
+- Department enum, wrapper parsing, custom validation exceptions, JDBC repositories, SQLite constraints, and CSV reporting.
+- The offline browser UI uses IndexedDB and a service worker, served by a Java loopback-only HTTP server.
 
-## Short professor demo
+See `PROJECT_BRIEF.md` for the original project requirements.
 
-1. Start the app and load the fictional demo data.
-2. Show the student and subject filters, then open Marks.
-3. Explain internal and external values and the nested matrix addition.
-4. Open Results and Reports; point out totals, percentages, subject averages, and pass/fail status.
-5. Show the Overview at-risk list and edit its percentage threshold.
-6. Try entering a mark above the configured maximum and show the validation.
-7. Export a department or class CSV report, then restart to demonstrate saved data.
-
-See PROJECT_BRIEF.md for the detailed project requirements and original development brief.
